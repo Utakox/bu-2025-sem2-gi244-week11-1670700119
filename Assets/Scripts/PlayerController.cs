@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 public class PlayerController : MonoBehaviour
 {
     public float speed = 5f;
@@ -14,10 +13,6 @@ public class PlayerController : MonoBehaviour
     private InputAction smashAction;
     private InputAction breakAction;
 
-    public bool hasPowerup = false;
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -26,50 +21,24 @@ public class PlayerController : MonoBehaviour
         breakAction = InputSystem.actions.FindAction("Break");
     }
 
-    // Update is called once per frame
     void Update()
     {
         var move = moveAction.ReadValue<Vector2>();
         rb.AddForce(move.y * speed * focalPoint.forward);
-        if (breakAction.IsPressed()) {
 
+        if (breakAction.IsPressed())
+        {
             rb.linearVelocity = Vector3.zero;
         }
-
     }
 
     void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Enemy"))
         {
-            if (hasPowerup == true)
-            {
-                var rb = collision.gameObject.GetComponent<Rigidbody>();
-                var dir = collision.transform.position - transform.position;
-                rb.AddForce(100 * dir.normalized, ForceMode.Impulse);
-            }
+            var rb = collision.gameObject.GetComponent<Rigidbody>();
+            var dir = collision.transform.position - transform.position;
+            rb.AddForce(100 * dir.normalized, ForceMode.Impulse);
         }
-    }
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("PowerUp"))
-        {
-            hasPowerup = true;
-            Destroy(other.gameObject);
-            if (countdownRoutine != null)
-            {
-                StopCoroutine(countdownRoutine);
-            }
-
-            countdownRoutine = StartCoroutine(powerUpCountDown());
-        }
-    }
-    private Coroutine countdownRoutine;
-
-    IEnumerator powerUpCountDown()
-    {
-        yield return new WaitForSeconds(10);
-        hasPowerup = false;
     }
 }
