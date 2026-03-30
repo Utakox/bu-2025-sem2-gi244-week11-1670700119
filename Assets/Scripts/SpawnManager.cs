@@ -3,46 +3,64 @@ using UnityEngine;
 
 public class SpawnManager : MonoBehaviour
 {
+    public Wave[] waves;
+
     public Transform[] spawnPoints;
     public GameObject enemyPrefab;
+    public GameObject powerUpPrefab;
 
     void Start()
     {
-        // StartCoroutine(Hello());
-        // // InvokeRepeating(nameof(RandomSpawn), 0 , 5);
-        // StartCoroutine(Goodbye());
-
         StartCoroutine(SpawnRoutine());
     }
 
     IEnumerator SpawnRoutine()
     {
-        yield return new WaitForSeconds(5);
-        while (true) 
+
+        for (int i = 0; i < waves.Length; i++)
         {
-            
-            RandomSpawn();
-            yield return new WaitForSeconds(3);
+            Wave wave = waves[i];
+
+            Debug.Log("Start Wave " + (i + 1));
+
+ 
+            yield return new WaitForSeconds(wave.delayStart);
+
+
+            for (int j = 0; j < wave.totalSpawnEnemies; j++)
+            {
+                SpawnEnemy(wave);
+
+                yield return new WaitForSeconds(wave.spawnInterval);
+            }
+
+
+            for (int k = 0; k < wave.numberOfPowerUp; k++)
+            {
+                SpawnPowerUp(wave);
+            }
+
+            Debug.Log("End Wave " + (i + 1));
         }
+
+        Debug.Log("All Waves Finished");
     }
 
-    void RandomSpawn() 
+    void SpawnEnemy(Wave wave)
     {
-        var index = Random.Range(0, spawnPoints.Length);
-        var spawnPoint = spawnPoints[index];
+        int randomIndex = Random.Range(0, wave.numberOfRandomSpawnPoint);
+
+        Transform spawnPoint = spawnPoints[randomIndex];
+
         Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
     }
 
-    // IEnumerator Hello()
-    // {
-    //     Debug.Log("Hello" + Time.frameCount);
-    //     yield return null;
-    // }
+    void SpawnPowerUp(Wave wave)
+    {
+        int randomIndex = Random.Range(0, spawnPoints.Length);
 
-    // IEnumerator Goodbye()
-    // {
-    //     yield return new WaitForSeconds(1);
-    //     Debug.Log("Bye" + Time.frameCount + "" + Time.time);
-        
+        Transform spawnPoint = spawnPoints[randomIndex];
 
+        Instantiate(powerUpPrefab, spawnPoint.position, Quaternion.identity);
+    }
 }
